@@ -39,8 +39,8 @@ static void draw(void) {
 
     snprintf(buf, sizeof(buf), "%d", g_seconds);
 
-    // The debug font is a fixed 8x8 px per glyph, so scale it up to ~40% of the window height
-    scale = (float)h * 0.4f / SDL_DEBUG_TEXT_FONT_CHARACTER_SIZE;
+    // The debug font is a fixed 8x8 px per glyph, so scale it up to ~25% of the window height
+    scale = (float)h * 0.25f / SDL_DEBUG_TEXT_FONT_CHARACTER_SIZE;
     if (scale < 1.0f) scale = 1.0f;
     SDL_SetRenderScale(g_renderer, scale, scale);
     SDL_SetRenderDrawColor(g_renderer, 255, 255, 255, 255); // White
