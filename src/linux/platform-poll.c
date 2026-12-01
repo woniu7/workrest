@@ -1,5 +1,5 @@
 // Main loop backend with no dependencies beyond libc: a poll() loop plus a table of
-// deadlines on the monotonic clock. Used by every view except gui (GTK4 is built on GLib and
+// deadlines on the monotonic clock. Used by every view except gtk (GTK4 is built on GLib and
 // must be driven by its main loop, see platform-glib.c).
 //
 // Timers are deadlines rather than one timerfd each: no Linux-only syscall, no file
@@ -14,7 +14,7 @@
 #include <stddef.h>
 
 #define MAX_TIMERS  8 // The state machine keeps at most 3 live; sdl3.c adds one more
-#define MAX_WATCHES 4 // Only stdin today
+#define MAX_WATCHES 4 // stdin, plus the Wayland display fd with the gui view
 
 typedef struct {
     int           used;

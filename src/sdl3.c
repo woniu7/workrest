@@ -1,6 +1,6 @@
 // SDL3 view implementation: fullscreen window showing the countdown + keyboard input.
 //
-// Unlike gui.c this file is shared by every platform (that is the point of SDL). The core
+// Unlike gui.c / gtk.c this file is shared by every platform (that is the point of SDL). The core
 // runs on the platform's own main loop, not on SDL's, so nobody would ever drain the SDL
 // event queue: a repeating platform timer does it instead.
 //

@@ -25,11 +25,13 @@ TRIPLE     := $(or $(shell $(CC) -dumpmachine 2>/dev/null),unknown)
 BUILD_ROOT ?= $(abspath $(COMMON_DIR)/..)/build
 BUILD_DIR  ?= $(BUILD_ROOT)/$(TRIPLE)/$(VIEW)
 
-# View implementations (pick one at compile time). Only gui is genuinely platform-specific
-# and lives in the platform dir; cli and sdl3 are portable and live in the common dir.
+# View implementations (pick one at compile time). gui is the platform's native one (Wayland on
+# linux, Win32 on windows) and gtk is linux only; both live in the platform dir. cli and sdl3
+# are portable and live in the common dir.
 # A new view must be listed here, otherwise it is not excluded from the other views' builds
-# and every link fails on a duplicate view_init.
-VIEWS := gui cli sdl3
+# and every link fails on a duplicate view_init. A platform without a view's source file
+# should reject that VIEW in its own Makefile (windows does for gtk).
+VIEWS := gui gtk cli sdl3
 
 ifeq ($(filter $(VIEW),$(VIEWS)),)
     $(error VIEW must be one of: $(VIEWS))
@@ -75,9 +77,11 @@ $(BUILD_DIR)/$(TARGET): $(OBJS)
 # does not break the build with "No rule to make target".
 # Kept in the recipe rather than in CFLAGS: CFLAGS is `?=` in the platform Makefiles and can
 # be wiped from the command line, dependency tracking should survive that.
+# -I$(BUILD_DIR) for the same reason: generated headers (the linux gui view's Wayland protocol
+# glue) are written there and must stay findable whatever CFLAGS is.
 $(BUILD_DIR)/%.o: %.c
 	@mkdir -p $(BUILD_DIR)
-	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
+	$(CC) $(CFLAGS) -I$(BUILD_DIR) -MMD -MP -c $< -o $@
 
 # Pull in the generated dependencies; '-' because they do not exist on the first build
 -include $(DEPS)

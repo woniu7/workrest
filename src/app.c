@@ -42,7 +42,7 @@ int main(int argc, char **argv) {
         fprintf(stderr, "Out of memory\n");
         return 1;
     }
-    view_init(core);          // View (decided at compile time: gui, cli or sdl3)
+    view_init(core);          // View (decided at compile time: gui, gtk, cli or sdl3)
     keyboard_start(core);     // Terminal/console keyboard listener (enabled for every view)
     rest_core_start(core);
     rest_core_run(core);

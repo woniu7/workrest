@@ -4,7 +4,7 @@
 #
 #   make [PLATFORM=linux]        # equivalent to: cd linux && make
 #   make PLATFORM=windows        # equivalent to: cd windows && make
-#   make PLATFORM=linux VIEW=gui # variables are passed through to the sub-make
+#   make PLATFORM=linux VIEW=gtk # variables are passed through to the sub-make
 #   make clean / make info       # also forwarded to the corresponding platform
 # =========================
 

@@ -71,7 +71,7 @@ void keyboard_start(RestCore *core) {
     if (isatty(STDIN_FILENO)) {
         // Started in the background (`rest &`): touching the terminal would stop the whole
         // process -- tcsetattr raises SIGTTOU, read raises SIGTTIN. Run without terminal keys
-        // instead; the window (gui/sdl3) still takes them.
+        // instead; the window (gui/gtk/sdl3) still takes them.
         if (tcgetpgrp(STDIN_FILENO) != getpgrp()) return;
         setup_terminal();
     }

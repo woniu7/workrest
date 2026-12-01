@@ -5,7 +5,7 @@
 //
 // Deliberately NOT included from rest.h: rest.h reaches every translation unit (view.h and
 // keyboard.h both pull it in), so keeping these numbers there means editing one of them
-// rebuilds gui.c / sdl3.c too and re-parses all of GTK4 / SDL3 for nothing.
+// rebuilds gui.c / gtk.c / sdl3.c too and re-parses all of GTK4 / SDL3 / Wayland for nothing.
 // Include this header only from the .c files that actually read the values — today that is
 // just the per-platform rest.c. Do not add it to rest.h "for convenience"; that undoes the
 // whole point. For the same reason Options stays in rest.h: it is part of the core API.

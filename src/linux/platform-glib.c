@@ -1,4 +1,4 @@
-// Main loop backend built on GLib. Required by the gui view: GTK4 is built on GLib and has to
+// Main loop backend built on GLib. Required by the gtk view: GTK4 is built on GLib and has to
 // be driven by a GMainLoop. Every other view defaults to platform-poll.c, which needs nothing
 // beyond libc -- GLib here is the GNOME utility library, not the C library.
 #include "../platform.h"
