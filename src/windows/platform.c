@@ -175,3 +175,7 @@ void plat_format_time(char *buf, size_t size) {
     localtime_s(&tm_now, &now);
     strftime(buf, size, "%Y-%m-%d %H:%M:%S", &tm_now);
 }
+
+long long plat_now_ms(void) {
+    return (long long)GetTickCount64();
+}

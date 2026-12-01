@@ -127,6 +127,10 @@ void plat_format_time(char *buf, size_t size) {
     if (size) buf[0] = '\0';
 }
 
+long long plat_now_ms(void) {
+    return g_now_ms;
+}
+
 // =========================
 // Test control (mocks.h)
 // =========================

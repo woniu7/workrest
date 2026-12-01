@@ -40,3 +40,9 @@ void plat_format_time(char *buf, size_t size) {
     localtime_r(&now, &tm_now);
     strftime(buf, size, "%Y-%m-%d %H:%M:%S", &tm_now);
 }
+
+long long plat_now_ms(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (long long)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+}

@@ -68,4 +68,9 @@ void plat_set_unlock_handler(PlatUnlockFunc fn, void *user);
 // Local time as "YYYY-MM-DD HH:MM:SS" (localtime_r vs localtime_s).
 void plat_format_time(char *buf, size_t size);
 
+// Monotonic milliseconds from an arbitrary origin (CLOCK_MONOTONIC vs GetTickCount64). Only
+// differences are meaningful. The countdown measures against it instead of counting timer
+// fires, so a late or early tick never accumulates into drift.
+long long plat_now_ms(void);
+
 #endif // PLATFORM_H

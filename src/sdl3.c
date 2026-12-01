@@ -14,8 +14,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define PUMP_MS_RESTING 16   // Window visible: ~60 fps, keys feel instant
-#define PUMP_MS_WORKING 500  // Window hidden: just keep the event queue drained
+// The pump only drains events; it repaints just when something asked for it (see on_pump), so
+// the fast rate costs an event poll, not a frame
+#define PUMP_MS_RESTING 16   // Window visible: keys feel instant
+#define PUMP_MS_WORKING 2000 // Window hidden: nothing to react to, just keep the queue from piling up
 
 static RestCore     *g_core     = NULL;
 static SDL_Window   *g_window   = NULL;
@@ -61,9 +63,11 @@ static void set_pump(unsigned ms) {
     g_pump = plat_timer_add(ms, 1, on_pump, NULL);
 }
 
-// Called from the platform main loop: drain SDL events, then repaint if the window is up
+// Called from the platform main loop: drain SDL events, then repaint only if the window was
+// exposed or resized. Number changes are drawn by view_tick itself, once a second.
 static void on_pump(void *user) {
     SDL_Event ev;
+    bool      repaint = false;
 
     (void)user;
 
@@ -78,13 +82,17 @@ static void on_pump(void *user) {
             case SDL_EVENT_QUIT:
                 rest_core_send_key(g_core, 'q');
                 break;
+            case SDL_EVENT_WINDOW_EXPOSED:
+            case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED: // e.g. fullscreen settling after show
+                repaint = true;
+                break;
             default:
                 break;
         }
     }
 
     // A key may have switched us to work mode (window hidden) just above
-    if (g_visible) draw();
+    if (repaint && g_visible) draw();
 }
 
 // --- view interface implementation ---

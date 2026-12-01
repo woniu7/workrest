@@ -13,6 +13,7 @@
 struct RestCore {
     Options   opts;
     int       remaining_seconds;
+    long long rest_end_ms;  // plat_now_ms() at which the rest countdown reaches zero
     int       is_resting;   // 1 = resting, 0 = working
     int       keys_enabled; // 0 = ignore keys during the delay period
     PlatTimer timer;        // Rest countdown (repeating) or work timer (one-shot)
@@ -70,10 +71,19 @@ static void on_enable_keys(void *user) {
     rest_log(c, "Keys enabled");
 }
 
-// Repeating, once a second while resting
+// Seconds left until rest_end_ms, rounded to nearest: the 1s timer may fire a little late or
+// early, and rounding keeps every tick on the intended number instead of skipping or repeating one
+static int seconds_left(RestCore *c) {
+    long long left = c->rest_end_ms - plat_now_ms();
+    if (left <= 0) return 0;
+    return (int)((left + 500) / 1000);
+}
+
+// Repeating, once a second while resting. The display is derived from the clock rather than
+// decremented, so timer latency never piles up into a countdown that runs slow.
 static void on_countdown(void *user) {
     RestCore *c = (RestCore *)user;
-    c->remaining_seconds--;
+    c->remaining_seconds = seconds_left(c);
     notify_tick(c, c->remaining_seconds);
     if (c->remaining_seconds <= 0) {
         start_work(c, WORK_SECONDS); // Replaces this timer, see stop_timers
@@ -92,6 +102,7 @@ static void start_rest(RestCore *c, int seconds) {
     stop_timers(c);
     c->is_resting = 1;
     c->remaining_seconds = seconds;
+    c->rest_end_ms = plat_now_ms() + (long long)seconds * 1000;
 
     // Countdown starts: disable keys first, enable them after DELAY_SECONDS seconds
     c->keys_enabled = 0;
@@ -134,6 +145,13 @@ static void dispatch_key(RestCore *c, char key) {
         case 'L':
             rest_log(c, "Key l: set countdown to %d", POSTPONE_LONG_SECONDS);
             c->remaining_seconds = POSTPONE_LONG_SECONDS;
+            c->rest_end_ms = plat_now_ms() + (long long)POSTPONE_LONG_SECONDS * 1000;
+            if (c->is_resting) {
+                // Restart the 1s timer so its phase lines up with the new end time; otherwise
+                // the first tick could land early and show the same number twice
+                plat_timer_del(c->timer);
+                c->timer = plat_timer_add(1000, 1, on_countdown, c);
+            }
             notify_tick(c, c->remaining_seconds);
             break;
         case 'b':
