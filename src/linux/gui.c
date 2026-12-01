@@ -30,6 +30,12 @@ static gboolean on_key_pressed(GtkEventControllerKey *controller,
     return FALSE;
 }
 
+// Window manager close (Alt+F4 etc.): refuse it. The default handler destroys the window, which
+// would leave g_window dangling for the next rest. Leaving a break goes through the keys.
+static gboolean on_close_request(GtkWindow *window, gpointer user_data) {
+    return TRUE;
+}
+
 // --- view interface implementation ---
 void view_init(RestCore *core) {
     GtkCssProvider *provider;
@@ -41,6 +47,7 @@ void view_init(RestCore *core) {
     g_window = gtk_window_new();
     gtk_window_set_title(GTK_WINDOW(g_window), "Have a break");
     gtk_window_set_default_size(GTK_WINDOW(g_window), 800, 600);
+    g_signal_connect(g_window, "close-request", G_CALLBACK(on_close_request), NULL);
 
     provider = gtk_css_provider_new();
     gtk_css_provider_load_from_string(provider, "window { background-color: red; }");

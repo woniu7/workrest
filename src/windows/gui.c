@@ -28,9 +28,14 @@ static LRESULT CALLBACK ui_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             EndPaint(hwnd, &ps);
             return 0;
         }
-        case WM_KEYDOWN:
-            // Convert the key to a character and feed the core (VK codes for letters are uppercase ASCII)
-            rest_core_send_key(g_core, (char)wp);
+        case WM_CHAR:
+            // The translated character, not the WM_KEYDOWN virtual-key code: VK codes only match
+            // ASCII for letters and digits, and e.g. VK_F2 (0x71) is 'q', VK_NUMPAD2 (0x62) is 'b'
+            if (wp > 0 && wp < 128) rest_core_send_key(g_core, (char)wp);
+            return 0;
+        case WM_CLOSE:
+            // Ignore Alt+F4: the default would destroy the window, leaving every later rest with
+            // nothing to show. Leaving a break goes through the keys.
             return 0;
         case WM_DESTROY:
             return 0;

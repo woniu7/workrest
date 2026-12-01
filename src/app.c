@@ -38,6 +38,10 @@ int main(int argc, char **argv) {
     parse_options(argc, argv, &opts);
 
     core = rest_core_new(&opts);
+    if (!core) {
+        fprintf(stderr, "Out of memory\n");
+        return 1;
+    }
     view_init(core);          // View (decided at compile time: gui, cli or sdl3)
     keyboard_start(core);     // Terminal/console keyboard listener (enabled for every view)
     rest_core_start(core);

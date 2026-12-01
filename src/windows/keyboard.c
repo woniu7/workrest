@@ -12,6 +12,12 @@ static unsigned __stdcall console_input_thread(void *arg) {
     RestCore *core = (RestCore *)arg;
     while (1) {
         int ch = _getch();
+        // Function / arrow keys arrive as a 0 or 0xE0 prefix plus a scan code, and the scan
+        // codes look like letters (PgDn = 'Q', Insert = 'R', F8 = 'B', F9 = 'C'). Drop both.
+        if (ch == 0 || ch == 0xE0) {
+            _getch();
+            continue;
+        }
         rest_core_send_key(core, (char)ch);
     }
     return 0;
