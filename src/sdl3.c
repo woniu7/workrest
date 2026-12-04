@@ -99,6 +99,13 @@ static void on_pump(void *user) {
 void view_init(RestCore *core) {
     g_core = core;
 
+    // Windows: the platform loop (GetMessage/DispatchMessage) already feeds SDL's window proc,
+    // so keep SDL_PollEvent from running its own PeekMessage loop over the whole thread queue.
+    // Left on, it dispatches our WM_TIMER / WM_APP_KEY re-entrantly from inside on_pump and
+    // swallows PostQuitMessage's WM_QUIT (turning it into SDL_EVENT_QUIT -> 'q' -> WM_QUIT ...),
+    // which shows up as 100% CPU and keys lagging by seconds. Ignored on other platforms.
+    SDL_SetHint(SDL_HINT_WINDOWS_ENABLE_MESSAGELOOP, "0");
+
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         fprintf(stderr, "SDL_Init failed: %s\n", SDL_GetError());
         exit(1);
